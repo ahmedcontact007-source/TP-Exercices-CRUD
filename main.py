@@ -1,11 +1,25 @@
 from itertools import count
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from datetime import date
 import json
 from pathlib import Path
 app = FastAPI()
 FICHIER = Path("data.json")
+DOSSIER_FRONTEND = Path(__file__).parent / "frontend"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=DOSSIER_FRONTEND),
+    name="static",
+)
+
+
+@app.get("/", include_in_schema=False)
+def afficher_frontend():
+    return FileResponse(DOSSIER_FRONTEND / "index.html")
 
 class CompteCreate(BaseModel):
     RIB: int = Field(...)
@@ -17,10 +31,7 @@ class Compte(CompteCreate):
     id: int
 
 class ComptePatch(BaseModel):
-    RIB: int 
-    Solde : float = Field
-    Propriétaire : str | None = Field(default=None, min_length=1)
-    Date_création : date
+     Solde: float = Field(..., gt=0)
 
 Comptes: dict[int, Compte] = {}
 
@@ -93,3 +104,33 @@ def replace_Compte(Compte_id: int,data: CompteCreate) -> Compte:
     sauvegarder_comptes()
 
     return Compte1
+
+@app.patch("/comptes/{Compte_id}")
+def update_Compte(Compte_id: int,data: ComptePatch) -> Compte:
+
+    compteTrouve = find_Compte(Compte_id)
+
+    if data.Solde > compteTrouve.Solde:
+        raise HTTPException(status_code=402,
+            detail="Insufficient funds"
+        )
+
+    compteTrouve.Solde = data.Solde
+
+
+    Comptes[Compte_id] = compteTrouve
+
+    sauvegarder_comptes()
+
+    return compteTrouve
+
+@app.delete("/comptes/{Compte_id}", status_code=204)
+def delete_Compte(Compte_id: int):
+
+    compteTrouve = find_Compte(Compte_id)
+
+    del Comptes[Compte_id]
+
+    sauvegarder_comptes()
+
+    return Response(status_code=204)
