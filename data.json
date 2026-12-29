@@ -1,0 +1,23 @@
+{
+    "1": {
+        "RIB": 1234567890123456,
+        "Solde": 15000.5,
+        "Propriétaire": "Ahmed Benali",
+        "Date_création": "2026-12-29",
+        "id": 1
+    },
+    "2": {
+        "RIB": 0,
+        "Solde": 0.0,
+        "Propriétaire": "string",
+        "Date_création": "2026-12-29",
+        "id": 2
+    },
+    "3": {
+        "RIB": 1122334455667788,
+        "Solde": 8500.0,
+        "Propriétaire": "Fatima Zahra",
+        "Date_création": "2026-11-20",
+        "id": 3
+    }
+}
